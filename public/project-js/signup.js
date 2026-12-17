@@ -252,7 +252,7 @@ async function handleLogin() {
             popup(`Welcome, ${fullName}!`, "Loading Driver Dashboard...");
             setTimeout(() => {
               displayPage(driverDashboard);
-              driverDashboard.style.display = "grid";
+              // driverDashboard.style.display = "grid";
             }, 1200);
           } else if (role === "passenger") {
             popup(`Welcome, ${fullName}!`, "Loading Passenger Dashboard...");
@@ -576,6 +576,48 @@ function submitApplication() {
       btn.innerHTML = "Submit Application";
     });
 }
+
+
+//XXXXX
+// 1. Show the Custom Prompt
+function logoutPassenger() {
+    const promptOverlay = document.getElementById('custom-prompt');
+    if (promptOverlay) {
+        promptOverlay.classList.remove('hidden');
+        // Optional: Add a 'show' class if you have CSS animations
+        promptOverlay.style.display = 'flex'; 
+    }
+}
+
+// 2. Hide the Prompt (If they click Cancel)
+function cancelLogout() {
+    const promptOverlay = document.getElementById('custom-prompt');
+    if (promptOverlay) {
+        promptOverlay.classList.add('hidden');
+        promptOverlay.style.display = 'none';
+    }
+}
+
+// 3. The Actual Logout (If they click Proceed)
+function confirmLogout() {
+    firebase.auth().signOut().then(() => {
+        console.log("Passenger logged out successfully.");
+        
+        // 1. Hide the prompt immediately
+        cancelLogout(); 
+        
+        // 2. Then switch your pages
+        displayPage(loginPage);
+        removeCurrentDisplay(passengerDashboard); 
+        
+    }).catch((error) => {
+        console.error("Logout Error:", error.message);
+        // Hide prompt anyway if there's an error so the UI isn't stuck
+        cancelLogout(); 
+    });
+}
+
+
 
 //LOG OUT LOGIC
 function initiateLogout() {
